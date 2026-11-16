@@ -1,4 +1,4 @@
-const C = 'kitty-games-v2';
+const C = 'kitty-games-v3';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon.png', 'small-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => Promise.allSettled(FILES.map(f => c.add(f)))));
