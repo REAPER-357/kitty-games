@@ -1,4 +1,4 @@
-const C = 'kitty-games-v1';
+const C = 'kitty-games-v2';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon.png', 'small-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => Promise.allSettled(FILES.map(f => c.add(f)))));
@@ -14,6 +14,6 @@ self.addEventListener('fetch', e => {
     caches.match(e.request).then(r => r || fetch(e.request).then(res => {
       if (res && res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(e.request, cp)); }
       return res;
-    }).catch(() => caches.match('index.html')))
+    }).catch(() => e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))
   );
 });

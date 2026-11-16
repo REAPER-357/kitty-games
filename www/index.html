@@ -20,7 +20,7 @@ body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"S
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input,select{font:inherit;color:var(--fg);-webkit-user-select:text;user-select:text}
 .hidden{display:none!important}
-.ic{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.ic{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--border)}
 #who{display:flex;align-items:center;gap:10px}
 #who .t{font-weight:700;font-size:14px}
@@ -187,6 +187,7 @@ h2{margin:0 0 4px;font-size:20px}
     <label>Speaking speed</label>
     <input type="range" id="rate" min="0.7" max="1.3" step="0.05" style="width:100%;accent-color:var(--accent)">
 
+    <p class="mut hidden" id="credits" style="margin-top:16px"></p>
     <p class="mut" style="margin-top:16px">Everything stays on your device. No accounts, no tracking, no network calls.</p>
   </div>
 </div>
@@ -195,7 +196,8 @@ h2{margin:0 0 4px;font-size:20px}
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ic=(n,x='')=>`<i class="ic ${x}" style="--m:url(assets/icons/${n}.svg)"></i>`;
+const ICONS={"arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","brain":"<path d=\"M12 18V5\"/><path d=\"M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4\"/><path d=\"M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5\"/><path d=\"M17.997 5.125a4 4 0 0 1 2.526 5.77\"/><path d=\"M18 18a4 4 0 0 0 2-7.464\"/><path d=\"M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517\"/><path d=\"M6 18a4 4 0 0 1-2-7.464\"/><path d=\"M6.003 5.125a4 4 0 0 0-2.526 5.77\"/>","bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevrons-up":"<path d=\"m17 11-5-5-5 5\"/><path d=\"m17 18-5-5-5 5\"/>","circle-help":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","delete":"<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\"/><path d=\"m12 9 6 6\"/><path d=\"m18 9-6 6\"/>","image-up":"<path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"/><path d=\"m14 19.5 3-3 3 3\"/><path d=\"M17 22v-5.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/>","layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","puzzle":"<path d=\"M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","shuffle":"<path d=\"m18 14 4 4-4 4\"/><path d=\"m18 2 4 4-4 4\"/><path d=\"M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22\"/><path d=\"M2 6h1.972a4 4 0 0 1 3.6 2.2\"/><path d=\"M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45\"/>","spell-check":"<path d=\"m6 16 6-12 6 12\"/><path d=\"M8 12h8\"/><path d=\"m16 20 2 2 4-4\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","volume-2":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"};
+const ic=(n,x='')=>`<svg class="ic ${x}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const load=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?f:v}catch(e){return f}};
@@ -326,7 +328,7 @@ const GAMES=[
   {id:'memory',title:'Memory Match',desc:'Match each word with its meaning.',icon:'layout-grid',run:gMemory},
   {id:'search',title:'Word Search',desc:'Find the hidden words in the letter grid.',icon:'search',run:gSearch},
   {id:'bus',title:'Stop the Bus',desc:'Name things that start with the letter. Beat the clock.',icon:'bus',run:gBus},
-  {id:'trivia',title:'Quick Quiz',desc:'Ten questions: grammar, science, history, geography.',icon:'circle-help',run:gTrivia},
+  {id:'trivia',title:'Quick Quiz',desc:'Ten questions from a big pool. New ones each round.',icon:'circle-help',run:gTrivia},
   {id:'scramble',title:'Word Scramble',desc:'Tap the letters to rebuild the word.',icon:'shuffle',run:gScramble},
   {id:'ladder',title:'Word Ladder',desc:'Change one letter at a time to reach the goal.',icon:'chevrons-up',run:gLadder},
   {id:'cross',title:'Mini Crossword',desc:'Small crosswords with simple clues.',icon:'puzzle',run:gCross}
@@ -598,10 +600,79 @@ const QS=[
 {c:'Geography',q:'What is the capital of Cambodia?',o:['Bangkok','Hanoi','Phnom Penh','Vientiane'],a:2,e:'Phnom Penh sits where the Mekong and Tonle Sap rivers meet.'},
 {c:'Geography',q:'How many continents are there?',o:['5','6','7','8'],a:2,e:'Africa, Antarctica, Asia, Australia, Europe, North America and South America.'}
 ];
+const XQ=`Grammar|Which word is a verb?|Table|Jump|Green|Softly|1|Jump is an action, so it is a verb.
+Grammar|Which spelling is correct?|Recieve|Receive|Receeve|Receve|1|Remember: i before e, except after c.
+Grammar|What is the plural of "mouse" (the animal)?|Mouses|Mice|Mices|Mouse|1|Mouse has an irregular plural: mice.
+Grammar|Which mark ends a question?|Full stop|Exclamation mark|Question mark|Comma|2|A question ends with a question mark.
+Grammar|Choose the correct word: "I have ___ apple."|a|an|two|many|1|Use "an" before a vowel sound.
+Grammar|In "She sings beautifully", which word is the adverb?|She|sings|beautifully|None of them|2|Beautifully tells us how she sings.
+Grammar|What is the past tense of "eat"?|Eated|Ate|Eaten|Eating|1|Ate is the past tense. Eaten is the past participle.
+Grammar|Which word means the same as "big"?|Tiny|Large|Narrow|Quiet|1|Large and big are synonyms.
+Grammar|A group of words with a subject and a verb is called a...|Clause|Syllable|Prefix|Vowel|0|A clause has a subject and a verb.
+Grammar|Which spelling is correct?|Necessary|Neccessary|Necesary|Nessesary|0|One c and two s's: necessary.
+Grammar|"Their", "there" and "they're" are examples of...|Synonyms|Homophones|Antonyms|Prefixes|1|Homophones sound the same but have different meanings.
+Grammar|Which of these is a proper noun?|city|Toronto|river|country|1|Proper nouns name a specific person or place and start with a capital letter.
+Vocabulary|What does "enormous" mean?|Very small|Very large|Very old|Very fast|1|Enormous means extremely large.
+Vocabulary|What does "ancient" mean?|Very old|Brand new|Noisy|Shiny|0|Ancient means very old.
+Vocabulary|Which word means "to look quickly"?|Glance|Stare|Glare|Gaze|0|A glance is a quick look.
+Vocabulary|What is the opposite of "generous"?|Kind|Selfish|Gentle|Brave|1|Selfish people do not like to share.
+Vocabulary|"Fragile" describes something that is...|Heavy|Easily broken|Very cheap|Very bright|1|Fragile things break easily.
+Vocabulary|What does "reluctant" mean?|Eager|Unwilling|Tired|Angry|1|Reluctant means unwilling or hesitant.
+Vocabulary|Which word means "happy"?|Cheerful|Gloomy|Furious|Weary|0|Cheerful means happy and bright.
+Vocabulary|What does the prefix "un-" usually mean?|Again|Not|Before|Under|1|Un- means not, as in unhappy.
+Vocabulary|What does the suffix "-less" mean?|Full of|Without|More|Again|1|-less means without, as in hopeless.
+Vocabulary|What does the prefix "re-" usually mean?|Again|Against|Below|Not|0|Re- means again, as in rewrite.
+Science|What is the chemical symbol for gold?|Go|Gd|Au|Ag|2|Au comes from the Latin word aurum.
+Science|How many planets are in our solar system?|7|8|9|10|1|There are eight planets.
+Science|Which is the largest planet in our solar system?|Earth|Saturn|Jupiter|Neptune|2|Jupiter is the biggest planet.
+Science|What force pulls objects toward the Earth?|Magnetism|Gravity|Friction|Wind|1|Gravity pulls things toward the ground.
+Science|What is the hardest natural substance?|Gold|Iron|Diamond|Quartz|2|Diamond is the hardest natural material.
+Science|Which animal is a mammal?|Shark|Dolphin|Trout|Lizard|1|Dolphins breathe air and feed their young milk.
+Science|Which part of a plant takes in water from the soil?|Leaves|Roots|Petals|Fruit|1|Roots absorb water and minerals.
+Science|About how many bones does an adult human have?|106|206|306|406|1|An adult has 206 bones.
+Science|Sound travels fastest through which of these?|Air|Water|Steel|Empty space|2|Sound moves faster through solids than through liquids or gases, and cannot cross empty space.
+Science|What is at the centre of an atom?|Nucleus|Cell|Orbit|Shell|0|The nucleus holds the protons and neutrons.
+Science|Which planet is closest to the Sun?|Venus|Mercury|Earth|Mars|1|Mercury is nearest the Sun.
+Science|What do we call frozen water?|Steam|Ice|Dew|Fog|1|Water freezes into ice at 0 °C.
+History|Who was the first President of the United States?|Lincoln|Washington|Jefferson|Adams|1|George Washington took office in 1789.
+History|Which ancient people built Machu Picchu?|Aztec|Inca|Maya|Roman|1|The Inca built it in the Andes mountains.
+History|Which empire built the Colosseum?|Greek|Roman|Persian|Ottoman|1|The Romans built it in the first century.
+History|In which year did the Berlin Wall fall?|1969|1979|1989|1999|2|The wall came down in 1989.
+History|Who painted the Mona Lisa?|Van Gogh|Leonardo da Vinci|Picasso|Monet|1|Leonardo da Vinci painted it about 500 years ago.
+History|Who wrote the play Romeo and Juliet?|Dickens|Shakespeare|Austen|Twain|1|William Shakespeare wrote it over 400 years ago.
+History|Angkor Wat is in which country?|Thailand|Cambodia|Vietnam|Laos|1|Angkor Wat is near Siem Reap, Cambodia.
+Geography|What is the capital of Australia?|Sydney|Melbourne|Canberra|Perth|2|Canberra, not Sydney, is the capital.
+Geography|What is the capital of Japan?|Osaka|Kyoto|Tokyo|Nagoya|2|Tokyo is the capital of Japan.
+Geography|Which is the smallest continent?|Europe|Australia|Antarctica|South America|1|Australia (Oceania) is the smallest continent.
+Geography|Mount Everest is part of which mountain range?|Andes|Alps|Himalayas|Rockies|2|Everest is in the Himalayas.
+Geography|Which river flows through Phnom Penh?|Mekong|Danube|Amazon|Thames|0|The Mekong meets the Tonle Sap river there.
+Geography|What is the capital of France?|Lyon|Paris|Nice|Marseille|1|Paris is the capital of France.
+Geography|Which is the largest hot desert in the world?|Gobi|Sahara|Kalahari|Thar|1|The Sahara in Africa is the largest hot desert.
+Geography|What is the capital of Thailand?|Chiang Mai|Phuket|Bangkok|Pattaya|2|Bangkok is the capital of Thailand.
+Geography|Which country is the Great Wall in?|India|China|Japan|Mongolia|1|The Great Wall is in China.
+Geography|Which is the longest river in Africa?|Congo|Nile|Niger|Zambezi|1|The Nile is usually named as Africa's longest river.
+Math|What is 7 × 8?|54|56|58|64|1|7 × 8 = 56.
+Math|What is half of 90?|35|40|45|50|2|90 ÷ 2 = 45.
+Math|How many sides does a hexagon have?|5|6|7|8|1|Hexa means six.
+Math|What is 100 ÷ 4?|20|25|30|40|1|100 ÷ 4 = 25.
+Math|Which of these is a prime number?|9|15|17|21|2|17 can only be divided by 1 and itself.
+Math|How many minutes are in 2 hours?|60|90|120|180|2|2 × 60 = 120 minutes.
+General|How many days are in a leap year?|365|366|364|367|1|A leap year has 366 days.
+General|Which instrument has black and white keys?|Guitar|Piano|Drum|Flute|1|A piano has black and white keys.
+General|Which colour do you get by mixing blue and yellow?|Green|Purple|Orange|Brown|0|Blue and yellow make green.
+General|How many letters are in the English alphabet?|24|25|26|27|2|There are 26 letters.
+General|Which sport uses a racket and a shuttlecock?|Tennis|Badminton|Squash|Golf|1|Badminton uses a shuttlecock.
+General|What is the largest animal on Earth?|Elephant|Blue whale|Giraffe|Shark|1|The blue whale is the largest animal ever known.`;
+XQ.split('\n').forEach(l=>{const p=l.split('|');if(p.length<8)return;QS.push({c:p[0],q:p[1],o:[p[2],p[3],p[4],p[5]],a:+p[6],e:p.slice(7).join('|')})});
 function gTrivia(root){
   let qs,i,score,ans;
   function start(){
-    qs=shuffle(QS).slice(0,10).map(q=>{const idx=shuffle([0,1,2,3]);return{...q,o:idx.map(j=>q.o[j]),a:idx.indexOf(q.a)}});
+    let seen=new Set(load('mm_seen',[]));
+    let fresh=QS.filter(q=>!seen.has(q.q));
+    if(fresh.length<10){seen=new Set();fresh=QS.slice()}
+    const pickQ=shuffle(fresh).slice(0,10);
+    pickQ.forEach(q=>seen.add(q.q));save('mm_seen',[...seen]);
+    qs=pickQ.map(q=>{const idx=shuffle([0,1,2,3]);return{...q,o:idx.map(j=>q.o[j]),a:idx.indexOf(q.a)}});
     i=0;score=0;ans=-1;setScore(0);draw();
   }
   function draw(){
@@ -709,13 +780,19 @@ const DICT=new Set(`cat cot cut cur car bar bat bag big bug bud bed bid bit bet 
 cold cord card ward warm word worm form farm hard head heal teal tell tall tail tale tile mile male mole hole hold bold gold goad load lead lend land sand hand band bank tank talk walk wall ball bell belt bolt boat coat goat love live have hate late lake like lime cake bake make mate mare care core bore more five fine nine line mine wine wide ride side tide time tame game gate date dear deer bear beer beef reef seed need feed feel fell fall full pull pill fill hill mill will well sell cart part pant pint pink pine pane cane cone bone bond fond find kind mind wind wild mild role rule rude rice mice nice vice dice dime dome home pole poke pose rose nose note vote cave gave wave move mode node code cure pure sure sore sole sale pale pace race face`.split(/\s+/));
 LAD.forEach(l=>l.path.forEach(w=>DICT.add(w)));
 const diff1=(a,b)=>{if(a.length!==b.length)return false;let n=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])n++;return n===1};
+let _bk=null,_bkN=-1;
+function buckets(){
+  if(_bk&&_bkN===DICT.size)return _bk;
+  _bk=new Map();
+  for(const w of DICT)for(let i=0;i<w.length;i++){const k=w.slice(0,i)+'*'+w.slice(i+1);let a=_bk.get(k);if(!a){a=[];_bk.set(k,a)}a.push(w)}
+  _bkN=DICT.size;return _bk;
+}
 function bfs(from,to){
-  const ws=[...DICT].filter(w=>w.length===from.length);
-  const prev=new Map([[from,null]]),q=[from];
-  while(q.length){
-    const x=q.shift();
+  const B=buckets(),prev=new Map([[from,null]]),q=[from];let h=0;
+  while(h<q.length){
+    const x=q[h++];
     if(x===to){const p=[];for(let c=to;c!=null;c=prev.get(c))p.push(c);return p.reverse()}
-    for(const y of ws)if(!prev.has(y)&&diff1(x,y)){prev.set(y,x);q.push(y)}
+    for(let i=0;i<x.length;i++){const k=x.slice(0,i)+'*'+x.slice(i+1);for(const y of(B.get(k)||[]))if(!prev.has(y)){prev.set(y,x);q.push(y)}}
   }
   return null;
 }
@@ -878,6 +955,33 @@ function gCross(root){
   loadP();
 }
 
+/* ---------- optional content packs (packs/*.json) ---------- */
+async function getPack(name){
+  try{const r=await fetch('packs/'+name+'.json');if(!r.ok)return null;return await r.json()}catch(e){return null}
+}
+const unwrap=p=>Array.isArray(p)?{items:p,src:''}:(p&&Array.isArray(p.items)?{items:p.items,src:String(p.source||'')}:{items:null,src:''});
+async function loadPacks(){
+  const srcs=new Set();
+  const words=unwrap(await getPack('words'));      // [{w:"planet",d:"A large round object..."}]
+  if(words.items){
+    const have=new Set(POOL.map(p=>p.w));let n=0;
+    for(const x of words.items){
+      const w=String((x&&x.w)||'').toLowerCase(),d=String((x&&x.d)||'').trim();
+      if(/^[a-z]{4,9}$/.test(w)&&d&&d.length<=90&&!have.has(w)){have.add(w);POOL.push({w,d});n++}
+    }
+    if(n){srcs.add(words.src);toast('Loaded '+n+' dictionary words')}
+  }
+  const list=unwrap(await getPack('wordlist'));    // ["cat","cot",...] valid words for Word Ladder
+  if(list.items){for(const w of list.items){const t=String(w).toLowerCase();if(/^[a-z]{3,6}$/.test(t))DICT.add(t)};srcs.add(list.src)}
+  const tri=unwrap(await getPack('trivia'));       // [{c:"Science",q:"...",o:["a","b","c","d"],a:0,e:"..."}]
+  if(tri.items){
+    const have=new Set(QS.map(q=>q.q));let n=0;
+    for(const q of tri.items)if(q&&q.q&&Array.isArray(q.o)&&q.o.length===4&&Number.isInteger(q.a)&&q.a>=0&&q.a<4&&!have.has(q.q)){have.add(q.q);QS.push({c:q.c||'Quiz',q:q.q,o:q.o.map(String),a:q.a,e:q.e||''});n++}
+    if(n)srcs.add(tri.src);
+  }
+  srcs.delete('');
+  if(srcs.size){const c=$('#credits');c.textContent='Content credits: '+[...srcs].join('; ');c.classList.remove('hidden')}
+}
 /* ---------- settings UI ---------- */
 $('#btnSettings').innerHTML=ic('settings');
 $('#btnSettings2').innerHTML=ic('settings');
@@ -918,6 +1022,7 @@ $('#avFile').onchange=e=>{
 
 refreshAll();
 renderHome();
+loadPacks();
 if('serviceWorker' in navigator&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
