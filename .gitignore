@@ -1,19 +1,28 @@
-# Operating System files
+# Operating system files
 .DS_Store
 Thumbs.db
 *.swp
+*.bak
+*~
 
-# Node / Capacitor dependencies & build outputs
+# Dependencies, logs and root build output
 node_modules/
-dist/
-build/
+/dist/
+/build/
 *.log
 
-# Native IDE metadata (let Capacitor generate these dynamically)
+# Android project (recreated by npm run android:add)
+/android/
+
+# IDE files
 .idea/
 .vscode/
 *.iml
 
-# Environment & local tokens
+# Secrets and signing keys
 .env
-.env.local
+.env.*
+*.jks
+*.keystore
+
+# Never ignore www/ or www/css/app.css. The PWA needs them.
